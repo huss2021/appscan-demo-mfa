@@ -92,6 +92,17 @@ Pre-configured test accounts are available in the database for DAST scanning. Co
 
 **Note:** Test account credentials are managed separately and rotated regularly for security. All accounts use bcrypt-hashed passwords.
 
+
+   ## Setting Up an Admin Account
+   
+   Run the interactive setup script:
+```bash
+   node setup-admin.js
+```
+   
+   Follow the prompts to enter an email and password.
+   Copy the generated SQL and paste it into Supabase SQL Editor.
+
 ---
 
 ## 🔐 Authentication Flows
