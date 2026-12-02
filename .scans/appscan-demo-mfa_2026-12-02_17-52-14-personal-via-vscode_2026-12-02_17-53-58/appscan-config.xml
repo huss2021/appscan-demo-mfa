@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<Configuration>
+  <Targets>
+    <Target path="c:\Sample Applications\HZ-MFA-github-app\appscan-demo-mfa">
+    </Target>
+  </Targets>
+</Configuration>
