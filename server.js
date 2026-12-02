@@ -1147,6 +1147,11 @@ const DEMO_TEST_CREDENTIALS = {
   ]
 };
 
+// Hello-world check route (harmless; used to verify a deploy)
+app.get('/api/hello', (req, res) => {
+  res.json({ message: 'Hello from the AppScan demo app' });
+});
+
 // Start server
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
