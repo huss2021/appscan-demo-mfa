@@ -1,0 +1,87 @@
+# Light SAST on every push to a feature branch.
+# On merge to main: deep SAST + SCA, and DAST against the deployed Railway app.
+#
+# Repo variables (Settings > Secrets and variables > Actions > Variables):
+#   ASOC_APP_ID
+# Repo secrets:
+#   ASOC_KEY, ASOC_SECRET            (ASoC API key pair)
+#   TARGET_LOGIN_USER, TARGET_LOGIN_PASSWORD   (a test account with NO MFA)
+
+name: AppScan Security Scans
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  light-sast:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Light SAST scan
+        uses: HCL-TECH-SOFTWARE/appscan-sast-action@v1.1.2
+        with:
+          asoc_key: ${{ secrets.ASOC_KEY }}
+          asoc_secret: ${{ secrets.ASOC_SECRET }}
+          application_id: ${{ vars.ASOC_APP_ID }}
+          scan_name: "light-${{ github.ref_name }}-${{ github.run_number }}"
+          static_analysis_only: true
+          wait_for_analysis: false
+
+  deep-sast:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deep SAST + SCA scan
+        uses: HCL-TECH-SOFTWARE/appscan-sast-action@v1.1.2
+        with:
+          asoc_key: ${{ secrets.ASOC_KEY }}
+          asoc_secret: ${{ secrets.ASOC_SECRET }}
+          application_id: ${{ vars.ASOC_APP_ID }}
+          scan_name: "deep-main-${{ github.run_number }}"
+          wait_for_analysis: true
+          analysis_timeout_minutes: 60
+          fail_for_noncompliance: false   # report-only until you pick a gate
+          failure_threshold: High
+
+  dast:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: HCL AppScan DAST
+        uses: HCL-TECH-SOFTWARE/appscan-dast-action@v1.0.7
+        with:
+          baseurl: https://cloud.appscan.com
+          asoc_key: ${{ secrets.ASOC_KEY }}
+          asoc_secret: ${{ secrets.ASOC_SECRET }}
+          application_id: ${{ vars.ASOC_APP_ID }}
+          dynamic_scan_type: dast
+          starting_URL: "https://appscan-demo-mfa-production.up.railway.app/"
+          login_method: userpass
+          login_user: ${{ secrets.TARGET_LOGIN_USER }}
+          login_password: ${{ secrets.TARGET_LOGIN_PASSWORD }}
+          network: public
+          wait_for_analysis: true
+          wait_for_analysis_timeout_minutes: 120
+          fail_for_noncompliance: false
+
+      - name: Upload DAST HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AppScan-DAST-Report
+          path: '**/AppScan*.html'
+          if-no-files-found: ignore

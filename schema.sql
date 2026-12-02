@@ -58,22 +58,24 @@ CREATE INDEX idx_transactions_to_account ON transactions(to_account_id);
 CREATE INDEX idx_api_keys_key ON api_keys(key);
 CREATE INDEX idx_comments_user_id ON comments(user_id);
 
--- Insert test accounts (these will be used for DAST scanning)
+-- Insert test accounts (used for DAST scanning, no MFA)
+-- TOTP secrets are NOT stored here. Enable MFA per account through the app
+-- (/api/mfa/enable) if you need an MFA demo; the secret is generated then.
 INSERT INTO users (email, password, full_name, totp_enabled, totp_secret)
-VALUES 
+VALUES
   (
     'demo-user1@appscan.com',
     '$2a$10$qXkuQhNH1YzjL7.dKL.y5eKlJ1H0.n2l0F5zN8vB9cK2A8mZ7Y9I2',
     'Demo User One',
-    TRUE,
-    'JBSWY3DPEBLW64TMMQ======'
+    FALSE,
+    NULL
   ),
   (
     'demo-user2@appscan.com',
     '$2a$10$qXkuQhNH1YzjL7.dKL.y5eKlJ1H0.n2l0F5zN8vB9cK2A8mZ7Y9I2',
     'Demo User Two',
-    TRUE,
-    'KVKFKRCPNZQUYMLXOBZWKY3UPEA======'
+    FALSE,
+    NULL
   );
 
 -- Insert test accounts for those users

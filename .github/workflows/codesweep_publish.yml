@@ -1,0 +1,27 @@
+# CodeSweep publish: when a PR is MERGED, send its findings to ASoC.
+# Closed-without-merge PRs are skipped.
+
+name: HCL AppScan CodeSweep (publish)
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  publish:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish CodeSweep issues to ASoC
+        uses: HCL-TECH-SOFTWARE/appscan-codesweep-action@v2.1
+        with:
+          asoc_key: ${{ secrets.ASOC_KEY }}
+          asoc_secret: ${{ secrets.ASOC_SECRET }}
+          application_id: ${{ vars.ASOC_APP_ID }}
+          publish_on_merge: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

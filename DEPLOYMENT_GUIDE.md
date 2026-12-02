@@ -249,9 +249,9 @@ secrets.txt
 ### Problem: TOTP code not working
 
 **Solution:**
-- Get fresh code from `/api/test/totp/JBSWY3DPEBLW64TMMQ======`
+- Get fresh code from `/api/test/totp/<your-totp-secret>` (keep the secret out of the repo)
 - TOTP codes are valid for 30 seconds—if expired, get a new one
-- Ensure exact secret: `JBSWY3DPEBLW64TMMQ======` (match case)
+- Ensure the secret matches the one stored for your account (match case)
 
 ### Problem: App doesn't load at all
 
